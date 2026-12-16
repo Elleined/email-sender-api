@@ -1,0 +1,40 @@
+# AGENTS.md
+
+Operational guide for AI coding agents working in `email-sender-api`.
+
+## Stack & Commands
+
+- **Runtime & Framework:** Java 25, Spring Boot 3.5.10, Gradle 9.3.0 wrapper, Virtual Threads enabled.
+- **Build & Test:**
+  - Linux/macOS: `./gradlew build`
+  - Windows: `.\gradlew.bat build`
+- **Static Analysis (Enforced):**
+  - Google Error Prone `2.46.0` + Uber NullAway `0.13.1` (`CheckSeverity.ERROR`) on package `com.elleined`.
+  - JSpecify `1.0.0` is on the compile classpath; NullAway is disabled only on `*test*` compile tasks.
+  - Keep all `src/main/java` code NullAway-clean (no unannotated nullable returns/parameters/fields).
+
+## Architecture & Conventions
+
+- **Package Layout:** Single-package service under `com.elleined.emailsenderapi` (`MailController`, `OTPController`, `MailService`, `MailServiceImpl`, `OTPMessage`, `CORSConfig`, `ExceptionController`, `EmailSenderApiApplication`).
+- **Context Path:** Fixed at `/api/v2/esa` (`server.servlet.context-path=/api/v2/esa`).
+- **Dependency Injection:** Constructor injection only.
+- **DTOs:** Use Java `record` types with explicit `@JsonProperty` annotations (see `OTPMessage`).
+- **Validation & Error Handling:**
+  - Bean validation constraints (`@NotBlank`, `@Email`) are declared on the `MailService` interface and enforced via `@Validated` on `MailServiceImpl`.
+  - Global exception mapping lives in `ExceptionController` (`@ControllerAdvice`) handling `BindException`, `ConstraintViolationException`, `MessagingException`, and `IOException`.
+- **Async Mail Delivery:** `MailServiceImpl.send(...)` methods are `@Async` (`@EnableAsync` on `EmailSenderApiApplication`).
+
+## Critical Invariants & Security
+
+- **CORS Parsing:** `CORSConfig` uses `@Value("#{'${allowed-origins}'.split(',')}")`. Never put spaces after commas in `ALLOWED_ORIGINS` (values are not trimmed).
+- **OTP Generation:** Always use the injected `SecureRandom` bean—never `java.util.Random` or `Math.random()`.
+- **Environment & Secrets:**
+  - `src/main/resources/application.properties` uses `${VAR:default}` fallbacks so dev and Spring context loads work zero-config.
+  - Never commit `.env` or `.env.*` files (only `.env.example` templates are tracked).
+  - Production `deployment/prod/docker-compose.yml` runs non-root (`UID`/`GID`), `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, with `/tmp` tmpfs.
+
+## Testing & Skills
+
+- **Unit Tests (`*Test.java`):** `@WebMvcTest` for controllers (`MailControllerTest`, `OTPControllerTest`) and Mockito unit tests for services (`MailServiceImplTest`).
+- **Integration Tests (`*IntegrationTest.java`):** `@SpringBootTest(webEnvironment = RANDOM_PORT)` with GreenMail (`com.icegreen:greenmail-junit5`) listening on `127.0.0.1:3025` configured in `src/test/resources/application.properties`.
+- **Project Skills:** Refer to `.agents/skills/` (`java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`, `spring-boot-openapi-documentation`) for framework, testing, security, and OpenAPI patterns.

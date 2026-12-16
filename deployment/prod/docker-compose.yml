@@ -1,26 +1,49 @@
 services:
   email-sender-api:
-    image: elleined/email-sender-api:${IMAGE_TAG}
-    container_name: ${CONTAINER_NAME}
-    restart: always
-    ports:
-      - '${PORT}:${PORT}'
+    image: elleined/email-sender-api:${IMAGE_TAG:-latest}
+    container_name: ${CONTAINER_NAME:-email-sender-api}
+    restart: unless-stopped
+    user: "${UID:-1000}:${GID:-1000}"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
     environment:
-      - TZ=Asia/Manila
-      - APP_NAME=${APP_NAME}
-      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS}
-      - MAX_FILE_SIZE_IN_MB=${MAX_FILE_SIZE_IN_MB}
-      - PORT=${PORT}
-      - LOG_LEVEL=${LOG_LEVEL}
-      - MAIL_USERNAME=${MAIL_USERNAME}
-      - MAIL_PASSWORD=${MAIL_PASSWORD}
-      - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED}
-    volumes:
-      - /etc/localtime:/etc/localtime:ro
-      - /etc/timezone:/etc/timezone:ro
+      - TZ=${TZ:-Asia/Manila}
+      - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
+      - APP_NAME=${APP_NAME:?APP_NAME is required}
+      - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+      - MAX_FILE_SIZE=${MAX_FILE_SIZE:-3MB}
+      - PORT=${PORT:?PORT is required}
+      - LOG_LEVEL=${LOG_LEVEL:-INFO}
+      - MAIL_USERNAME=${MAIL_USERNAME:?MAIL_USERNAME is required}
+      - MAIL_PASSWORD=${MAIL_PASSWORD:?MAIL_PASSWORD is required}
+      - SPRING_OPENAPI_ENABLED=${SPRING_OPENAPI_ENABLED:-false}
+    ports:
+      - "${PORT}:${PORT}"
+    networks:
+      - app-network
+    tmpfs:
+      - /tmp:size=64m
+    deploy:
+      resources:
+        limits:
+          memory: 512M
+          cpus: "1.0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
     healthcheck:
-      test: ["CMD", "wget", "--spider", "http://${CONTAINER_NAME}:${PORT}/${CONTEXT_PATH}/actuator/health"]
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/esa/actuator/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
       start_period: 30s
+
+networks:
+  app-network:
+    name: ${NETWORK_NAME:-prod-email-sender-api-network}
+    external: false

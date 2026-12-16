@@ -1,17 +1,16 @@
 package com.elleined.emailsenderapi;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import com.icegreen.greenmail.configuration.GreenMailConfiguration;
 import com.icegreen.greenmail.junit5.GreenMailExtension;
 import com.icegreen.greenmail.util.ServerSetupTest;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.ObjectMapper;
 
 import java.io.UnsupportedEncodingException;
 import java.time.Duration;
@@ -42,7 +41,7 @@ class OTPControllerIntegrationTest {
             .withPerMethodLifecycle(false);
 
     @Test
-    void send_HappyPath() throws UnsupportedEncodingException, JsonProcessingException {
+    void send_HappyPath() throws UnsupportedEncodingException {
         String receiver = "test@gmail.com";
         String subject = "subject";
         int plusExpirationSeconds = 120;
@@ -67,7 +66,7 @@ class OTPControllerIntegrationTest {
     }
 
     @Test
-    void OTPMail_ShouldReturnBadRequest_ForLessThanZeroPlusExpirationSeconds() throws UnsupportedEncodingException, JsonProcessingException {
+    void OTPMail_ShouldReturnBadRequest_ForLessThanZeroPlusExpirationSeconds() throws UnsupportedEncodingException {
         String receiver = "test@gmail.com";
         String subject = "subject";
 

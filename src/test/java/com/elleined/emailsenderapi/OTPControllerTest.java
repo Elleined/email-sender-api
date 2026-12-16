@@ -1,17 +1,21 @@
 package com.elleined.emailsenderapi;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.mail.MessagingException;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
+import tools.jackson.databind.ObjectMapper;
 
 import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -142,5 +146,58 @@ class OTPControllerTest {
         verify(mailService).send(anyString(), anyString(), anyString());
 
         // Assertions
+    }
+
+    @Test
+    void OTPMail_HappyPath_IncludesGeneratedOtpAndAppNameInEmailBody() throws Exception {
+        String receiver = "test@gmail.com";
+        String subject = "Verification Code";
+        int otp = 123456;
+
+        doNothing().when(mailService).send(anyString(), anyString(), anyString());
+        when(secureRandom.nextInt(100_000, 999_999)).thenReturn(otp);
+
+        mockMvc.perform(post("/otp")
+                        .param("receiver", receiver)
+                        .param("subject", subject)
+                        .param("plusExpirationSeconds", "120"))
+                .andExpect(status().isAccepted())
+                .andExpect(jsonPath("$.otp", is(otp)));
+
+        verify(secureRandom).nextInt(100_000, 999_999);
+        verify(mailService).send(eq(receiver), eq(subject), argThat(body ->
+                body.contains("123456") && body.contains("verification code")
+        ));
+    }
+
+    private static Stream<Arguments> missingOtpParams() {
+        return Stream.of(
+                Arguments.of(null, "subject"),
+                Arguments.of("test@gmail.com", null)
+        );
+    }
+
+    @ParameterizedTest
+    @MethodSource("missingOtpParams")
+    void OTPMail_ShouldReturnBadRequest_WhenRequiredParamMissing(String receiver, String subject) throws Exception {
+        var requestBuilder = post("/otp");
+        if (receiver != null) requestBuilder.param("receiver", receiver);
+        if (subject != null) requestBuilder.param("subject", subject);
+
+        mockMvc.perform(requestBuilder)
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(secureRandom, mailService);
+    }
+
+    @Test
+    void OTPMail_ShouldReturnBadRequest_WhenPlusExpirationSecondsIsInvalid() throws Exception {
+        mockMvc.perform(post("/otp")
+                        .param("receiver", "test@gmail.com")
+                        .param("subject", "subject")
+                        .param("plusExpirationSeconds", "not-a-number"))
+                .andExpect(status().isBadRequest());
+
+        verifyNoInteractions(secureRandom, mailService);
     }
 }

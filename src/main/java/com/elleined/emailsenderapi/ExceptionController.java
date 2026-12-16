@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 @ControllerAdvice
@@ -17,11 +18,15 @@ public class ExceptionController {
 
     @ExceptionHandler(BindException.class)
     public ResponseEntity<List<String>> handleBindException(BindException ex) {
-        List<String> errors = ex.getBindingResult().getAllErrors().stream()
-                .map(ObjectError::getDefaultMessage)
-                .toList();
+        List<String> errors = new ArrayList<>();
+        for (ObjectError error : ex.getBindingResult().getAllErrors()) {
+            String defaultMessage = error.getDefaultMessage();
+            if (defaultMessage != null) {
+                errors.add(defaultMessage);
+            }
+        }
 
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        return new ResponseEntity<>(List.copyOf(errors), HttpStatus.BAD_REQUEST);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)

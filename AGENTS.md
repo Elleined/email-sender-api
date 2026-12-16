@@ -4,13 +4,13 @@ Operational guide for AI coding agents working in `email-sender-api`.
 
 ## Stack & Commands
 
-- **Runtime & Framework:** Java 25, Spring Boot 3.5.10, Gradle 9.3.0 wrapper, Virtual Threads enabled.
+- **Runtime & Framework:** Java 25, Spring Boot 4.2.0 (`spring-boot-starter-webmvc`), Gradle 9.9.4 wrapper, Virtual Threads enabled.
 - **Build & Test:**
   - Linux/macOS: `./gradlew build`
   - Windows: `.\gradlew.bat build`
 - **Static Analysis (Enforced):**
-  - Google Error Prone `2.46.0` + Uber NullAway `0.13.1` (`CheckSeverity.ERROR`) on package `com.elleined`.
-  - JSpecify `1.0.0` is on the compile classpath; NullAway is disabled only on `*test*` compile tasks.
+  - Google Error Prone `2.53.0` + Uber NullAway `0.14.4` (`CheckSeverity.ERROR`) on package `com.elleined`.
+  - JSpecify `1.0.1` is on the compile classpath; NullAway is disabled only on `*test*` compile tasks.
   - Keep all `src/main/java` code NullAway-clean (no unannotated nullable returns/parameters/fields).
 
 ## Architecture & Conventions
@@ -35,6 +35,6 @@ Operational guide for AI coding agents working in `email-sender-api`.
 
 ## Testing & Skills
 
-- **Unit Tests (`*Test.java`):** `@WebMvcTest` for controllers (`MailControllerTest`, `OTPControllerTest`) and Mockito unit tests for services (`MailServiceImplTest`).
-- **Integration Tests (`*IntegrationTest.java`):** `@SpringBootTest(webEnvironment = RANDOM_PORT)` with GreenMail (`com.icegreen:greenmail-junit5`) listening on `127.0.0.1:3025` configured in `src/test/resources/application.properties`.
+- **Unit Tests (`*Test.java`):** `@WebMvcTest` (`org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`) for controllers (`MailControllerTest`, `OTPControllerTest`) and Mockito unit tests for services (`MailServiceImplTest`).
+- **Integration Tests (`*IntegrationTest.java`):** `@SpringBootTest(webEnvironment = RANDOM_PORT)` with `@AutoConfigureMockMvc` (`org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`) and GreenMail (`com.icegreen:greenmail-junit5`) listening on `127.0.0.1:3025` configured in `src/test/resources/application.properties`.
 - **Project Skills:** Refer to `.agents/skills/` (`java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`, `spring-boot-openapi-documentation`) for framework, testing, security, and OpenAPI patterns.

@@ -2,7 +2,7 @@
 
 ## Purpose & Scope
 
-`email-sender-api` is a stateless Spring Boot 3.5.10 (Java 25) REST microservice that dispatches plain-text emails, multipart attachment emails, and 6-digit OTP verification emails over SMTP (`smtp.gmail.com:587` by default). It does not persist users, emails, or OTP state in a database—OTP verification and storage are left to the calling client/service.
+`email-sender-api` is a stateless Spring Boot 4.2.0 (Java 25) REST microservice that dispatches plain-text emails, multipart attachment emails, and 6-digit OTP verification emails over SMTP (`smtp.gmail.com:587` by default). It does not persist users, emails, or OTP state in a database—OTP verification and storage are left to the calling client/service.
 
 ## Core Flows & Endpoints
 

@@ -13,9 +13,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -26,6 +28,7 @@ import java.util.Set;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.Mockito.*;
 
@@ -89,9 +92,11 @@ class MailServiceImplTest {
 
                 Arguments.of("   ", subject, message),
                 Arguments.of(receiver, "   ", message),
+                Arguments.of(receiver, subject, "   "),
 
                 Arguments.of("", subject, message),
-                Arguments.of(receiver, "", message)
+                Arguments.of(receiver, "", message),
+                Arguments.of(receiver, subject, "")
         );
     }
 
@@ -161,6 +166,7 @@ class MailServiceImplTest {
                 Arguments.of(null, subject, message, fileName, bytes),
                 Arguments.of(receiver, null, message, fileName, bytes),
                 Arguments.of(receiver, subject, null, fileName, bytes),
+                Arguments.of(receiver, subject, message, null, bytes),
 
                 Arguments.of("   ", subject, message, fileName, bytes),
                 Arguments.of(receiver, "   ", message, fileName, bytes),
@@ -199,5 +205,71 @@ class MailServiceImplTest {
 
         // Assertions
         assertThat(violations).isNotEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid-email", "@gmail.com", "test@", "test gmail.com"})
+    void simpleMail_ShouldHaveConstraintViolation_ForInvalidEmail(String invalidEmail) throws NoSuchMethodException {
+        Set<ConstraintViolation<MailService>> violations = executableValidator.validateParameters(
+                mailService,
+                MailService.class.getMethod("send", String.class, String.class, String.class),
+                new Object[]{invalidEmail, "subject", "message"}
+        );
+
+        verifyNoInteractions(mailSender);
+        assertThat(violations).isNotEmpty();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"invalid-email", "@gmail.com", "test@", "test gmail.com"})
+    void attachmentMail_ShouldHaveConstraintViolation_ForInvalidEmail(String invalidEmail) throws NoSuchMethodException {
+        Set<ConstraintViolation<MailService>> violations = executableValidator.validateParameters(
+                mailService,
+                MailService.class.getMethod("send", String.class, String.class, String.class, String.class, byte[].class),
+                new Object[]{invalidEmail, "subject", "message", "file.txt", new byte[]{1, 2, 3}}
+        );
+
+        verifyNoInteractions(mailSender);
+        assertThat(violations).isNotEmpty();
+    }
+
+    @Test
+    void simpleMail_ShouldPropagateMailException_WhenMailSenderFails() {
+        MimeMessage mimeMessage = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(MimeMessage.class));
+
+        assertThatThrownBy(() -> mailService.send("test@gmail.com", "subject", "message"))
+                .isInstanceOf(MailSendException.class)
+                .hasMessageContaining("SMTP unavailable");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void attachmentMail_ShouldPropagateMailException_WhenMailSenderFails() {
+        MimeMessage mimeMessage = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+        doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(MimeMessage.class));
+
+        assertThatThrownBy(() -> mailService.send("test@gmail.com", "subject", "message", "file.txt", new byte[]{1, 2, 3}))
+                .isInstanceOf(MailSendException.class)
+                .hasMessageContaining("SMTP unavailable");
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender).send(mimeMessage);
+    }
+
+    @Test
+    void attachmentMail_ShouldThrowIllegalArgumentException_WhenBytesIsNull() {
+        MimeMessage mimeMessage = mock(MimeMessage.class);
+        when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
+
+        assertThatThrownBy(() -> mailService.send("test@gmail.com", "subject", "message", "file.txt", null))
+                .isInstanceOf(IllegalArgumentException.class);
+
+        verify(mailSender).createMimeMessage();
+        verify(mailSender, never()).send(any(MimeMessage.class));
     }
 }

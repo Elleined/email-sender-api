@@ -6,6 +6,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.util.Objects;
 
 @RestController
 @RequestMapping
@@ -23,7 +24,8 @@ public class MailController {
                      @RequestParam("message") String message,
                      @RequestPart("attachment") MultipartFile attachment) throws MessagingException, IOException {
 
-        mailService.send(receiver, subject, message, attachment.getOriginalFilename(), attachment.getBytes());
+        String fileName = Objects.requireNonNullElse(attachment.getOriginalFilename(), "");
+        mailService.send(receiver, subject, message, fileName, attachment.getBytes());
     }
 
     @PostMapping("/simple")

@@ -1,15 +1,15 @@
 # Email Sender API
 
-A lightweight REST API built with Java 25 and Spring Boot 3.5.10 for sending simple emails, emails with file attachments, and time-bound one-time password (OTP) verification emails via SMTP.
+A lightweight REST API built with Java 25 and Spring Boot 4.2.0 for sending simple emails, emails with file attachments, and time-bound one-time password (OTP) verification emails via SMTP.
 
 ## Tech Stack
 
 - **Language:** Java 25 (Temurin)
-- **Framework:** Spring Boot 3.5.10 (`spring-boot-starter-web`, `spring-boot-starter-mail`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
-- **Build Tool:** Gradle 9.3.0 (via Gradle Wrapper)
-- **API Docs:** Springdoc OpenAPI (`springdoc-openapi-starter-webmvc-ui` 2.8.14)
-- **Static Analysis:** Google Error Prone 2.46.0, Uber NullAway 0.13.1, JSpecify 1.0.0
-- **Testing:** JUnit 5, Spring Boot Test, GreenMail JUnit 5 (`2.1.8`)
+- **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-mail`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
+- **Build Tool:** Gradle 9.9.4 (via Gradle Wrapper)
+- **API Docs:** Springdoc OpenAPI (`springdoc-openapi-starter-webmvc-ui` 3.3.0)
+- **Static Analysis:** Google Error Prone 2.53.0, Uber NullAway 0.14.4, JSpecify 1.0.1
+- **Testing:** JUnit 6, Spring Boot Test (`spring-boot-starter-test`, `spring-boot-starter-webmvc-test`), GreenMail JUnit 5 (`2.1.17`)
 - **Concurrency:** Java Virtual Threads (`spring.threads.virtual.enabled=true`) + `@Async` mail dispatch
 
 ## Prerequisites

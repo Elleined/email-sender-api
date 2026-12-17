@@ -139,3 +139,5 @@ email-sender-api/
 ## Access API Endpoints Easily
 
 - **Swagger UI (Dev):** http://localhost:8090/api/v2/esa/swagger-ui/index.html
+
+[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=Elleined_email-sender-api)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)

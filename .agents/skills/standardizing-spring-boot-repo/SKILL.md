@@ -46,7 +46,24 @@ npx skills add giuseppe-trisciuoglio/developer-kit -s spring-boot-openapi-docume
 
 1. Rename `.github/workflows/gradle.yml` to `.github/workflows/ci.yml` if still named `gradle.yml`.
 2. Add `permissions: contents: read`, PR-only `concurrency` cancellation (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`), and `./gradlew build --no-daemon`.
-3. Update `.github/dependabot.yml` with `gradle`, `github-actions`, and `docker` ecosystems:
+3. Replace `mr-smithers-excellent/docker-build-push` with the official Docker actions ([build-and-push-action](https://github.com/marketplace/actions/build-and-push-docker-images)), keeping the `push`-to-`main` `if:` guard:
+   ```yaml
+   - name: Log in to Docker Hub
+     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+     uses: docker/login-action@v3
+     with:
+       username: ${{ secrets.DOCKER_USERNAME }}
+       password: ${{ secrets.DOCKER_PASSWORD }}
+
+   - name: Build and Push Docker Image
+     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+     uses: docker/build-push-action@v6
+     with:
+       context: .
+       push: true
+       tags: <owner>/<image>:latest
+   ```
+4. Update `.github/dependabot.yml` with `gradle`, `github-actions`, and `docker` ecosystems:
    - Weekly schedule (`saturday`, `10:00`, `Asia/Manila` or repo timezone)
    - Ignore `version-update:semver-major`
    - Group updates and set commit prefixes: `chore(deps)`, `chore(ci)`, `chore(docker)`.

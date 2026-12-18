@@ -1,12 +1,5 @@
 {
   "skills": {
-    "improving-project-setup": {
-      "commit": "eed4ce4163a90845e387bf0131e826145db13825",
-      "computedHash": "dcbc3c1aea30bbfe749330ff962ab0bfd1461c78d1dd4cd9a390eb33dab62e88",
-      "skillPath": "skills/improving-project-setup/SKILL.md",
-      "source": "Elleined/ai-skills",
-      "sourceType": "github"
-    },
     "java-junit": {
       "commit": "09282f29d6d8c7d54a4b503fb9aa02b606f49cf4",
       "computedHash": "53d2be39e3fe25b0d3b5f2aa5fee78689b8e1c63d31bb96150190d31429b60fd",
@@ -40,13 +33,6 @@
       "computedHash": "0d3a005019c4fb8512303a71b30850765f59e03b4a495181aaf6e4477287444c",
       "skillPath": "skills/springboot-security/SKILL.md",
       "source": "affaan-m/ECC",
-      "sourceType": "github"
-    },
-    "standardizing-spring-boot-repo": {
-      "commit": "eed4ce4163a90845e387bf0131e826145db13825",
-      "computedHash": "a254d5549fe7ee5d6305cdfe93f859ee490c7823a154cccfddb448c0b3288aad",
-      "skillPath": "skills/standardizing-spring-boot-repo/SKILL.md",
-      "source": "Elleined/ai-skills",
       "sourceType": "github"
     }
   },

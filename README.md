@@ -140,4 +140,11 @@ email-sender-api/
 
 - **Swagger UI (Dev):** http://localhost:8090/api/v2/esa/swagger-ui/index.html
 
-[![Quality gate](https://sonarcloud.io/api/project_badges/quality_gate?project=Elleined_email-sender-api)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)
+---
+
+## Code Quality
+
+[![Quality gate status](https://sonarcloud.io/api/project_badges/measure?project=Elleined_email-sender-api&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)
+[![Reliability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_email-sender-api&metric=reliability_rating)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)
+[![Security Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_email-sender-api&metric=security_rating)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)
+[![Maintainability Rating](https://sonarcloud.io/api/project_badges/measure?project=Elleined_email-sender-api&metric=sqale_rating)](https://sonarcloud.io/summary/new_code?id=Elleined_email-sender-api)

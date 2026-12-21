@@ -32,9 +32,9 @@ dependencies {
 
 	errorprone "com.uber.nullaway:nullaway:0.14.4"
 	implementation "org.jspecify:jspecify:1.0.1"
-	errorprone "com.google.errorprone:error_prone_core:2.53.0"
+	errorprone "com.google.errorprone:error_prone_core:2.54.0"
 
-	testImplementation 'com.icegreen:greenmail-junit5:2.1.17'
+	testImplementation 'com.icegreen:greenmail-junit5:2.1.18'
 	testImplementation 'org.springframework.boot:spring-boot-starter-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-webmvc-test'
 	testImplementation 'org.springframework.boot:spring-boot-starter-mail-test'

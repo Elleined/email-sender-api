@@ -8,8 +8,8 @@ A lightweight REST API built with Java 25 and Spring Boot 4.2.0 for sending simp
 - **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-mail`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (via Gradle Wrapper)
 - **API Docs:** Springdoc OpenAPI (`springdoc-openapi-starter-webmvc-ui` 3.3.0)
-- **Static Analysis:** Google Error Prone 2.53.0, Uber NullAway 0.14.4, JSpecify 1.0.1
-- **Testing:** JUnit 6, Spring Boot Test (`spring-boot-starter-test`, `spring-boot-starter-webmvc-test`), GreenMail JUnit 5 (`2.1.17`)
+- **Static Analysis:** Google Error Prone 2.54.0, Uber NullAway 0.14.4, JSpecify 1.0.1
+- **Testing:** JUnit 6, Spring Boot Test (`spring-boot-starter-test`, `spring-boot-starter-webmvc-test`), GreenMail JUnit 5 (`2.1.18`)
 - **Concurrency:** Java Virtual Threads (`spring.threads.virtual.enabled=true`) + `@Async` mail dispatch
 
 ## Prerequisites

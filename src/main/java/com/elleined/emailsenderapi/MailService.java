@@ -1,17 +1,60 @@
 package com.elleined.emailsenderapi;
 
 import jakarta.mail.MessagingException;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
+import jakarta.mail.internet.MimeMessage;
+import org.jspecify.annotations.Nullable;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
+import org.springframework.stereotype.Service;
 
-public interface MailService {
-    void send(@NotBlank @Email String receiver,
-              @NotBlank String subject,
-              @NotBlank String message) throws MessagingException;
+@Service
+public class MailService {
+    private static final Logger log = LoggerFactory.getLogger(MailService.class);
 
-    void send(@NotBlank @Email String receiver,
-              @NotBlank String subject,
-              @NotBlank String message,
-              @NotBlank String fileName,
-              byte[] bytes) throws MessagingException;
+    private final JavaMailSender mailSender;
+    private final String sender;
+
+    public MailService(JavaMailSender mailSender, @Value("${spring.mail.username}") String sender) {
+        this.mailSender = mailSender;
+        this.sender = sender;
+    }
+
+    @Async
+    public void send(String receiver, String subject, String message) {
+        sendMimeMessage(receiver, subject, message, null, null);
+    }
+
+    @Async
+    public void send(String receiver, String subject, String message, String fileName, byte[] bytes) {
+        sendMimeMessage(receiver, subject, message, fileName, bytes);
+    }
+
+    private void sendMimeMessage(String receiver,
+                                 String subject,
+                                 String message,
+                                 @Nullable String fileName,
+                                 byte @Nullable [] bytes) {
+        try {
+            MimeMessage mimeMessage = mailSender.createMimeMessage();
+            MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, fileName != null && bytes != null);
+
+            messageHelper.setFrom(sender);
+            messageHelper.setTo(receiver);
+            messageHelper.setSubject(subject);
+            messageHelper.setText(message);
+
+            if (fileName != null && bytes != null) {
+                messageHelper.addAttachment(fileName, new ByteArrayResource(bytes));
+            }
+
+            mailSender.send(mimeMessage);
+        } catch (MessagingException ex) {
+            log.error("Failed to send email to '{}' with subject '{}'", receiver, subject, ex);
+        }
+    }
 }

@@ -9,20 +9,20 @@ Operational guide for AI coding agents working in `email-sender-api`.
   - Linux/macOS: `./gradlew build`
   - Windows: `.\gradlew.bat build`
 - **Static Analysis (Enforced):**
-  - Google Error Prone `2.53.0` + Uber NullAway `0.14.4` (`CheckSeverity.ERROR`) on package `com.elleined`.
+  - Google Error Prone `2.54.0` + Uber NullAway `0.14.4` (`CheckSeverity.ERROR`) on package `com.elleined`.
   - JSpecify `1.0.1` is on the compile classpath; NullAway is disabled only on `*test*` compile tasks.
   - Keep all `src/main/java` code NullAway-clean (no unannotated nullable returns/parameters/fields).
 
 ## Architecture & Conventions
 
-- **Package Layout:** Single-package service under `com.elleined.emailsenderapi` (`MailController`, `OTPController`, `MailService`, `MailServiceImpl`, `OTPMessage`, `CORSConfig`, `ExceptionController`, `EmailSenderApiApplication`).
+- **Package Layout:** Single-package service under `com.elleined.emailsenderapi` (`MailController`, `OTPController`, `MailService`, `OTPMessage`, `CORSConfig`, `ExceptionController`, `EmailSenderApiApplication`).
 - **Context Path:** Fixed at `/api/v2/esa` (`server.servlet.context-path=/api/v2/esa`).
 - **Dependency Injection:** Constructor injection only.
 - **DTOs:** Use Java `record` types with explicit `@JsonProperty` annotations (see `OTPMessage`).
 - **Validation & Error Handling:**
-  - Bean validation constraints (`@NotBlank`, `@Email`) are declared on the `MailService` interface and enforced via `@Validated` on `MailServiceImpl`.
-  - Global exception mapping lives in `ExceptionController` (`@ControllerAdvice`) handling `BindException`, `ConstraintViolationException`, `MessagingException`, and `IOException`.
-- **Async Mail Delivery:** `MailServiceImpl.send(...)` methods are `@Async` (`@EnableAsync` on `EmailSenderApiApplication`).
+  - Bean validation constraints (`@NotBlank`, `@Email`, `@Positive`, `@Max`) are declared on controller parameters (`@Validated` on `MailController` and `OTPController`) so invalid requests fail synchronously with `400 Bad Request` before `@Async` dispatch.
+  - Global exception mapping lives in `ExceptionController` (`@ControllerAdvice`) handling `BindException`, `ConstraintViolationException`, `IllegalArgumentException`, and `IOException`.
+- **Async Mail Delivery:** `MailService.send(...)` methods are `@Async` (`@EnableAsync` on `EmailSenderApiApplication`) and catch/log `MessagingException` inside the async boundary.
 
 ## Critical Invariants & Security
 
@@ -35,6 +35,6 @@ Operational guide for AI coding agents working in `email-sender-api`.
 
 ## Testing & Skills
 
-- **Unit Tests (`*Test.java`):** `@WebMvcTest` (`org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`) for controllers (`MailControllerTest`, `OTPControllerTest`) and Mockito unit tests for services (`MailServiceImplTest`).
+- **Unit Tests (`*Test.java`):** `@WebMvcTest` (`org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest`) for controllers (`MailControllerTest`, `OTPControllerTest`) and Mockito unit tests for services (`MailServiceTest`).
 - **Integration Tests (`*IntegrationTest.java`):** `@SpringBootTest(webEnvironment = RANDOM_PORT)` with `@AutoConfigureMockMvc` (`org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc`) and GreenMail (`com.icegreen:greenmail-junit5`) listening on `127.0.0.1:3025` configured in `src/test/resources/application.properties`.
-- **Project Skills:** Refer to `.agents/skills/` (`java-springboot`, `spring-boot-testing`, `java-junit`, `springboot-security`, `spring-boot-openapi-documentation`) for framework, testing, security, and OpenAPI patterns.
+- **Project Skills:** Refer to `.agents/skills/` (`java-springboot`, `spring-boot-testing`, `java-junit`, `java-typescript-tests`, `code-review-improvements`, `springboot-security`, `spring-boot-openapi-documentation`) for framework, testing, review, security, and OpenAPI patterns.

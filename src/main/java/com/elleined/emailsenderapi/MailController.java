@@ -1,13 +1,15 @@
 package com.elleined.emailsenderapi;
 
-import jakarta.mail.MessagingException;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
 import org.springframework.http.HttpStatus;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
-import java.util.Objects;
 
+@Validated
 @RestController
 @RequestMapping
 public class MailController {
@@ -19,20 +21,23 @@ public class MailController {
 
     @PostMapping("/attachment")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void send(@RequestParam("receiver") String receiver,
-                     @RequestParam("subject") String subject,
-                     @RequestParam("message") String message,
-                     @RequestPart("attachment") MultipartFile attachment) throws MessagingException, IOException {
+    public void send(@RequestParam("receiver") @NotBlank @Email String receiver,
+                     @RequestParam("subject") @NotBlank String subject,
+                     @RequestParam("message") @NotBlank String message,
+                     @RequestPart("attachment") MultipartFile attachment) throws IOException {
 
-        String fileName = Objects.requireNonNullElse(attachment.getOriginalFilename(), "");
+        String fileName = attachment.getOriginalFilename();
+        if (fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException("Attachment filename must not be blank.");
+        }
         mailService.send(receiver, subject, message, fileName, attachment.getBytes());
     }
 
     @PostMapping("/simple")
     @ResponseStatus(HttpStatus.ACCEPTED)
-    public void send(@RequestParam("receiver") String receiver,
-                     @RequestParam("subject") String subject,
-                     @RequestParam("message") String message) throws MessagingException {
+    public void send(@RequestParam("receiver") @NotBlank @Email String receiver,
+                     @RequestParam("subject") @NotBlank String subject,
+                     @RequestParam("message") @NotBlank String message) {
 
         mailService.send(receiver, subject, message);
     }

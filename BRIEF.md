@@ -15,9 +15,9 @@ Base context path: `/api/v2/esa`
 
 ## Key Design Decisions
 
-- **Async Delivery & Virtual Threads:** `spring.threads.virtual.enabled=true` paired with `@Async` on `MailServiceImpl` keeps HTTP requests non-blocking while SMTP delivery runs in the background.
+- **Async Delivery & Virtual Threads:** `spring.threads.virtual.enabled=true` paired with `@Async` on `MailService` keeps HTTP requests non-blocking while SMTP delivery runs in the background.
 - **Compile-Time Null Safety:** Error Prone + NullAway (`CheckSeverity.ERROR` on `com.elleined`) enforce null safety at build time across main sources.
-- **Interface-Level Validation:** Jakarta Bean Validation (`@NotBlank`, `@Email`) is placed on `MailService` and enforced via `@Validated` on `MailServiceImpl`, with `ConstraintViolationException` mapped to `400 Bad Request` in `ExceptionController`.
+- **Controller-Level Validation:** Jakarta Bean Validation (`@NotBlank`, `@Email`, `@Positive`, `@Max`) is placed on `MailController` and `OTPController` (`@Validated`) so invalid inputs return `400 Bad Request` synchronously via `ExceptionController` before `@Async` mail dispatch.
 - **Hardened Production Container:** `deployment/prod/docker-compose.yml` runs the Eclipse Temurin 25 Alpine image as non-root (`UID`/`GID`), with `read_only: true`, `cap_drop: [ALL]`, `no-new-privileges:true`, `tmpfs` on `/tmp`, resource limits, and `wget` healthcheck.
 
 ## Operations Snapshot

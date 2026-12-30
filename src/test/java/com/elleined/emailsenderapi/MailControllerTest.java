@@ -19,7 +19,7 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(MailController.class)
@@ -107,7 +107,7 @@ class MailControllerTest {
                         .param("subject", "subject")
                         .param("message", "message"))
                 .andExpect(status().isBadRequest())
-                .andExpect(content().string("Attachment filename must not be blank."));
+                .andExpect(jsonPath("$.detail").value("Attachment filename must not be blank."));
 
         verifyNoInteractions(mailService);
     }
@@ -170,7 +170,7 @@ class MailControllerTest {
                         .param("subject", "subject")
                         .param("message", "message"))
                 .andExpect(status().isInternalServerError())
-                .andExpect(content().string("Cannot send email with attachment."));
+                .andExpect(jsonPath("$.detail").value("Cannot send email with attachment."));
 
         verifyNoInteractions(mailService);
     }

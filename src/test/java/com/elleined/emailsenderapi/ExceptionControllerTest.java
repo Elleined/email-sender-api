@@ -5,7 +5,7 @@ import jakarta.validation.ConstraintViolationException;
 import jakarta.validation.Path;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.ProblemDetail;
 import org.springframework.validation.BeanPropertyBindingResult;
 import org.springframework.validation.BindException;
 import org.springframework.validation.ObjectError;
@@ -23,6 +23,7 @@ class ExceptionControllerTest {
     private final ExceptionController exceptionController = new ExceptionController();
 
     @Test
+    @SuppressWarnings("unchecked")
     void handleBindException_ReturnsBadRequestWithErrorMessages() {
         // Arrange
         BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "target");
@@ -31,27 +32,31 @@ class ExceptionControllerTest {
         BindException ex = new BindException(bindingResult);
 
         // Act
-        ResponseEntity<List<String>> response = exceptionController.handleBindException(ex);
+        ProblemDetail problem = exceptionController.handleBindException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).containsExactly("must not be blank", "must not be empty");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getDetail()).isEqualTo("Validation failed.");
+        assertThat((List<String>) problem.getProperties().get("errors"))
+                .containsExactly("must not be blank", "must not be empty");
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void handleBindException_WhenNoErrors_ReturnsBadRequestWithEmptyList() {
         // Arrange
         BindException ex = new BindException(new BeanPropertyBindingResult(new Object(), "target"));
 
         // Act
-        ResponseEntity<List<String>> response = exceptionController.handleBindException(ex);
+        ProblemDetail problem = exceptionController.handleBindException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).isEmpty();
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat((List<String>) problem.getProperties().get("errors")).isEmpty();
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void handleBindException_WhenDefaultMessageIsNull_SkipsNullMessage() {
         // Arrange
         BeanPropertyBindingResult bindingResult = new BeanPropertyBindingResult(new Object(), "target");
@@ -60,11 +65,12 @@ class ExceptionControllerTest {
         BindException ex = new BindException(bindingResult);
 
         // Act
-        ResponseEntity<List<String>> response = exceptionController.handleBindException(ex);
+        ProblemDetail problem = exceptionController.handleBindException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).containsExactly("must not be blank");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat((List<String>) problem.getProperties().get("errors"))
+                .containsExactly("must not be blank");
     }
 
     @Test
@@ -80,24 +86,27 @@ class ExceptionControllerTest {
         ConstraintViolationException ex = new ConstraintViolationException(Set.of(violation));
 
         // Act
-        ResponseEntity<List<String>> response = exceptionController.handleConstraintViolationException(ex);
+        ProblemDetail problem = exceptionController.handleConstraintViolationException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).containsExactly("send.receiver: must be a well-formed email address");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getDetail()).isEqualTo("Validation failed.");
+        assertThat((List<String>) problem.getProperties().get("errors"))
+                .containsExactly("send.receiver: must be a well-formed email address");
     }
 
     @Test
+    @SuppressWarnings("unchecked")
     void handleConstraintViolationException_WhenEmpty_ReturnsBadRequestWithEmptyList() {
         // Arrange
         ConstraintViolationException ex = new ConstraintViolationException(Set.of());
 
         // Act
-        ResponseEntity<List<String>> response = exceptionController.handleConstraintViolationException(ex);
+        ProblemDetail problem = exceptionController.handleConstraintViolationException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).isEmpty();
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat((List<String>) problem.getProperties().get("errors")).isEmpty();
     }
 
     @Test
@@ -106,11 +115,11 @@ class ExceptionControllerTest {
         IllegalArgumentException ex = new IllegalArgumentException("Attachment filename must not be blank.");
 
         // Act
-        ResponseEntity<String> response = exceptionController.handleIllegalArgumentException(ex);
+        ProblemDetail problem = exceptionController.handleIllegalArgumentException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).isEqualTo("Attachment filename must not be blank.");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getDetail()).isEqualTo("Attachment filename must not be blank.");
     }
 
     @Test
@@ -119,11 +128,11 @@ class ExceptionControllerTest {
         IllegalArgumentException ex = new IllegalArgumentException();
 
         // Act
-        ResponseEntity<String> response = exceptionController.handleIllegalArgumentException(ex);
+        ProblemDetail problem = exceptionController.handleIllegalArgumentException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        assertThat(response.getBody()).isEqualTo("Invalid request.");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.BAD_REQUEST.value());
+        assertThat(problem.getDetail()).isEqualTo("Invalid request.");
     }
 
     @Test
@@ -132,10 +141,10 @@ class ExceptionControllerTest {
         IOException ex = new IOException("/var/secret/path: Stream closed");
 
         // Act
-        ResponseEntity<String> response = exceptionController.handleIOException(ex);
+        ProblemDetail problem = exceptionController.handleIOException(ex);
 
         // Assert
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR);
-        assertThat(response.getBody()).isEqualTo("Cannot send email with attachment.");
+        assertThat(problem.getStatus()).isEqualTo(HttpStatus.INTERNAL_SERVER_ERROR.value());
+        assertThat(problem.getDetail()).isEqualTo("Cannot send email with attachment.");
     }
 }

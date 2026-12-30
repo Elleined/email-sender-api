@@ -1,11 +1,11 @@
 # Email Sender API
 
-A lightweight REST API built with Java 25 and Spring Boot 4.2.0 for sending simple emails, emails with file attachments, and time-bound one-time password (OTP) verification emails via SMTP.
+A lightweight REST API built with Java 25 and Spring Boot 4.2.1 for sending simple emails, emails with file attachments, and time-bound one-time password (OTP) verification emails via SMTP.
 
 ## Tech Stack
 
 - **Language:** Java 25 (Temurin)
-- **Framework:** Spring Boot 4.2.0 (`spring-boot-starter-webmvc`, `spring-boot-starter-mail`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
+- **Framework:** Spring Boot 4.2.1 (`spring-boot-starter-webmvc`, `spring-boot-starter-mail`, `spring-boot-starter-validation`, `spring-boot-starter-actuator`)
 - **Build Tool:** Gradle 9.9.4 (via Gradle Wrapper)
 - **API Docs:** Springdoc OpenAPI (`springdoc-openapi-starter-webmvc-ui` 3.3.0)
 - **Static Analysis:** Google Error Prone 2.54.0, Uber NullAway 0.14.4, JSpecify 1.0.1
@@ -59,6 +59,8 @@ email-sender-api/
 | `MAX_FILE_SIZE` | Maximum multipart attachment & request size | `3MB` | `3MB` |
 | `LOG_LEVEL` | Logging level for `com.elleined.emailsenderapi` | `DEBUG` | `INFO` |
 | `ALLOWED_ORIGINS` | Comma-separated CORS origins (**no spaces after commas**) | Localhost frontend ports (`3000`, `4173`, `4200`–`4201`, `4321`, `5173`–`5175`, `6006`, `8000`, `8080`, `9000`) | Same or production frontend URL(s) |
+| `ALLOWED_METHODS` | Comma-separated allowed CORS HTTP methods | `POST` | `POST` |
+| `HEALTH_SHOW_DETAILS` | Actuator `/actuator/health` detail visibility | `always` | `never` |
 | `SPRING_OPENAPI_ENABLED` | Enable/disable `/v3/api-docs` and Swagger UI | `true` | `false` |
 
 > **Gmail App Password (SMTP Token):** `smtp.gmail.com` requires a 16-character Google App Password rather than your regular Google account password:
@@ -95,7 +97,7 @@ email-sender-api/
 4. Run `EmailSenderApiApplication` from your IDE.
 5. Verify the service is healthy:
    ```bash
-   curl http://localhost:8090/api/v2/esa/actuator/health
+   curl http://localhost:8090/api/v2/email-sender-api/actuator/health
    ```
    Expected response: `{"status":"UP"}`
 
@@ -123,7 +125,7 @@ email-sender-api/
    ```bash
    docker compose ps
    docker compose logs -f
-   curl http://localhost:8091/api/v2/esa/actuator/health
+   curl http://localhost:8091/api/v2/email-sender-api/actuator/health
    ```
    Expected response: `{"status":"UP"}`
 5. **Day-2 Operations:**
@@ -138,7 +140,7 @@ email-sender-api/
 
 ## Access API Endpoints Easily
 
-- **Swagger UI (Dev):** http://localhost:8090/api/v2/esa/swagger-ui/index.html
+- **Swagger UI (Dev):** http://localhost:8090/api/v2/email-sender-api/swagger-ui/index.html
 
 ---
 

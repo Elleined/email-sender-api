@@ -6,12 +6,12 @@
 
 ## Core Flows & Endpoints
 
-Base context path: `/api/v2/esa`
+Base context path: `/api/v2/email-sender-api`
 
-- `POST /api/v2/esa/simple` — Accepts `receiver`, `subject`, and `message` query/form parameters; validates inputs and queues an async email (`202 Accepted`).
-- `POST /api/v2/esa/attachment` — Accepts `receiver`, `subject`, `message`, and a `MultipartFile` `attachment` (default max `3MB`); queues an async MIME email with attachment (`202 Accepted`).
-- `POST /api/v2/esa/otp` — Accepts `receiver`, `subject`, and optional `plusExpirationSeconds` (default `60`); generates a 6-digit OTP using `SecureRandom`, sends the formatted verification email asynchronously, and returns `OTPMessage` (`receiver`, `subject`, `otp`, `expiration`) with `202 Accepted`.
-- `GET /api/v2/esa/actuator/health` — Read-only Actuator health endpoint (`info` also exposed).
+- `POST /api/v2/email-sender-api/simple` — Accepts `receiver`, `subject`, and `message` query/form parameters; validates inputs and queues an async email (`202 Accepted`).
+- `POST /api/v2/email-sender-api/attachment` — Accepts `receiver`, `subject`, `message`, and a `MultipartFile` `attachment` (default max `3MB`); queues an async MIME email with attachment (`202 Accepted`).
+- `POST /api/v2/email-sender-api/otp` — Accepts `receiver`, `subject`, and optional `plusExpirationSeconds` (default `60`); generates a 6-digit OTP using `SecureRandom`, sends the formatted verification email asynchronously, and returns `OTPMessage` (`receiver`, `subject`, `otp`, `expiration`) with `202 Accepted`.
+- `GET /api/v2/email-sender-api/actuator/health` — Read-only Actuator health endpoint (`info` also exposed).
 
 ## Key Design Decisions
 
@@ -22,7 +22,7 @@ Base context path: `/api/v2/esa`
 
 ## Operations Snapshot
 
-- **Development (`8090`):** Zero-config defaults in `src/main/resources/application.properties`; override SMTP credentials via `deployment/dev/.env` (copied from `deployment/dev/.env.example`) in IDE Run Configurations. Swagger UI is enabled by default at `/api/v2/esa/swagger-ui/index.html`.
+- **Development (`8090`):** Zero-config defaults in `src/main/resources/application.properties`; override SMTP credentials via `deployment/dev/.env` (copied from `deployment/dev/.env.example`) in IDE Run Configurations. Swagger UI is enabled by default at `/api/v2/email-sender-api/swagger-ui/index.html`.
 - **Production (`8091`):** Deployed via `deployment/prod/docker-compose.yml` and `deployment/prod/.env` (copied from `deployment/prod/.env.example`) with `IMAGE_TAG=latest` and `SPRING_OPENAPI_ENABLED=false`.
 - **Gotchas:**
   - `ALLOWED_ORIGINS` is split on `,` without trimming—never add spaces after commas.

@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -39,6 +40,7 @@ public class MailService {
                                  String message,
                                  @Nullable String fileName,
                                  byte @Nullable [] bytes) {
+
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();
             MimeMessageHelper messageHelper = new MimeMessageHelper(mimeMessage, fileName != null && bytes != null);
@@ -53,8 +55,8 @@ public class MailService {
             }
 
             mailSender.send(mimeMessage);
-        } catch (MessagingException ex) {
-            log.error("Failed to send email to '{}' with subject '{}'", receiver, subject, ex);
+        } catch (MessagingException | MailException ex) {
+            log.error("Failed to send email (multipart={})", fileName != null && bytes != null, ex);
         }
     }
 }

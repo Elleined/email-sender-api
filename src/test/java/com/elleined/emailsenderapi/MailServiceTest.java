@@ -12,7 +12,6 @@ import org.springframework.mail.MailSendException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -71,31 +70,27 @@ class MailServiceTest {
     }
 
     @Test
-    void simpleMail_ShouldPropagateMailException_WhenMailSenderFails() {
+    void simpleMail_ShouldSwallowMailException_WhenMailSenderFails() {
         // Arrange
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(MimeMessage.class));
 
         // Act & Assert
-        assertThatThrownBy(() -> mailService.send("test@gmail.com", "subject", "message"))
-                .isInstanceOf(MailSendException.class)
-                .hasMessageContaining("SMTP unavailable");
+        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message"));
         verify(mailSender).createMimeMessage();
         verify(mailSender).send(mimeMessage);
     }
 
     @Test
-    void attachmentMail_ShouldPropagateMailException_WhenMailSenderFails() {
+    void attachmentMail_ShouldSwallowMailException_WhenMailSenderFails() {
         // Arrange
         MimeMessage mimeMessage = mock(MimeMessage.class);
         when(mailSender.createMimeMessage()).thenReturn(mimeMessage);
         doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(MimeMessage.class));
 
         // Act & Assert
-        assertThatThrownBy(() -> mailService.send("test@gmail.com", "subject", "message", "file.txt", new byte[]{1, 2, 3}))
-                .isInstanceOf(MailSendException.class)
-                .hasMessageContaining("SMTP unavailable");
+        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message", "file.txt", new byte[]{1, 2, 3}));
         verify(mailSender).createMimeMessage();
         verify(mailSender).send(mimeMessage);
     }

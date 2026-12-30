@@ -14,6 +14,8 @@ services:
       - JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75.0
       - APP_NAME=${APP_NAME:?APP_NAME is required}
       - ALLOWED_ORIGINS=${ALLOWED_ORIGINS:?ALLOWED_ORIGINS is required}
+      - ALLOWED_METHODS=${ALLOWED_METHODS:-POST}
+      - HEALTH_SHOW_DETAILS=${HEALTH_SHOW_DETAILS:-never}
       - MAX_FILE_SIZE=${MAX_FILE_SIZE:-3MB}
       - PORT=${PORT:?PORT is required}
       - LOG_LEVEL=${LOG_LEVEL:-INFO}
@@ -37,7 +39,7 @@ services:
         max-size: "10m"
         max-file: "5"
     healthcheck:
-      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/esa/actuator/health" ]
+      test: [ "CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:${PORT}/api/v2/email-sender-api/actuator/health" ]
       interval: 30s
       timeout: 10s
       retries: 3

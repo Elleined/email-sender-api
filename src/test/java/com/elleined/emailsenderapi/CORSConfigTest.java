@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 
+import java.util.List;
 import java.util.Map;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -20,8 +21,9 @@ class CORSConfigTest {
 
     @Test
     void addCorsMappings_ConfiguresAllowedOriginsPostMethodAndMaxAge() {
-        String[] allowedOrigins = {"https://example.com", "http://localhost:3000"};
-        CORSConfig corsConfig = new CORSConfig(allowedOrigins);
+        List<String> allowedOrigins = List.of("https://example.com", "http://localhost:3000");
+        List<String> allowedMethods = List.of("POST");
+        CORSConfig corsConfig = new CORSConfig(allowedOrigins, allowedMethods);
         TestCorsRegistry registry = new TestCorsRegistry();
 
         corsConfig.addCorsMappings(registry);
@@ -37,7 +39,7 @@ class CORSConfigTest {
 
     @Test
     void addCorsMappings_RejectsDisallowedOriginAndNonPostMethods() {
-        CORSConfig corsConfig = new CORSConfig(new String[]{"https://trusted.example.com"});
+        CORSConfig corsConfig = new CORSConfig(List.of("https://trusted.example.com"), List.of("POST"));
         TestCorsRegistry registry = new TestCorsRegistry();
 
         corsConfig.addCorsMappings(registry);
@@ -46,5 +48,20 @@ class CORSConfigTest {
         assertThat(configuration.checkOrigin("https://trusted.example.com")).isEqualTo("https://trusted.example.com");
         assertThat(configuration.checkOrigin("https://untrusted.example.com")).isNull();
         assertThat(configuration.getAllowedMethods()).doesNotContain("GET", "PUT", "DELETE", "PATCH");
+    }
+
+    @Test
+    void addCorsMappings_TrimsWhitespaceAndFiltersBlankEntries() {
+        CORSConfig corsConfig = new CORSConfig(
+                List.of(" https://example.com ", "", "   ", "http://localhost:3000"),
+                List.of(" POST ", " ")
+        );
+        TestCorsRegistry registry = new TestCorsRegistry();
+
+        corsConfig.addCorsMappings(registry);
+
+        CorsConfiguration configuration = registry.getCorsConfigurations().get("/**");
+        assertThat(configuration.getAllowedOrigins()).containsExactly("https://example.com", "http://localhost:3000");
+        assertThat(configuration.getAllowedMethods()).containsExactly("POST");
     }
 }

@@ -10,7 +10,6 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.MailException;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
-import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,21 +24,11 @@ public class MailService {
         this.sender = sender;
     }
 
-    @Async
-    public void send(String receiver, String subject, String message) {
-        sendMimeMessage(receiver, subject, message, null, null);
-    }
-
-    @Async
-    public void send(String receiver, String subject, String message, String fileName, byte[] bytes) {
-        sendMimeMessage(receiver, subject, message, fileName, bytes);
-    }
-
-    private void sendMimeMessage(String receiver,
-                                 String subject,
-                                 String message,
-                                 @Nullable String fileName,
-                                 byte @Nullable [] bytes) {
+    public void send(String receiver,
+                     String subject,
+                     String message,
+                     @Nullable String fileName,
+                     byte @Nullable [] bytes) {
 
         try {
             MimeMessage mimeMessage = mailSender.createMimeMessage();

@@ -2,6 +2,7 @@ package com.elleined.emailsenderapi;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.HttpStatus;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
@@ -11,7 +12,7 @@ import java.io.IOException;
 
 @Validated
 @RestController
-@RequestMapping
+@RequestMapping("/send")
 public class MailController {
     private final MailService mailService;
 
@@ -19,26 +20,22 @@ public class MailController {
         this.mailService = mailService;
     }
 
-    @PostMapping("/attachment")
+    @PostMapping
     @ResponseStatus(HttpStatus.ACCEPTED)
     public void send(@RequestParam("receiver") @NotBlank @Email String receiver,
                      @RequestParam("subject") @NotBlank String subject,
                      @RequestParam("message") @NotBlank String message,
-                     @RequestPart("attachment") MultipartFile attachment) throws IOException {
+                     @RequestPart(value = "attachment", required = false) @Nullable MultipartFile attachment) throws IOException {
+
+        if (attachment == null) {
+            mailService.send(receiver, subject, message, null, null);
+            return;
+        }
 
         String fileName = attachment.getOriginalFilename();
         if (fileName == null || fileName.isBlank()) {
             throw new IllegalArgumentException("Attachment filename must not be blank.");
         }
         mailService.send(receiver, subject, message, fileName, attachment.getBytes());
-    }
-
-    @PostMapping("/simple")
-    @ResponseStatus(HttpStatus.ACCEPTED)
-    public void send(@RequestParam("receiver") @NotBlank @Email String receiver,
-                     @RequestParam("subject") @NotBlank String subject,
-                     @RequestParam("message") @NotBlank String message) {
-
-        mailService.send(receiver, subject, message);
     }
 }

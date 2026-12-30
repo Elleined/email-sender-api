@@ -51,7 +51,7 @@ class OTPControllerTest {
         String subject = "subject";
         int otp = 123_456;
         int plusExpirationSeconds = 60;
-        doNothing().when(mailService).send(anyString(), anyString(), anyString());
+        doNothing().when(mailService).send(anyString(), anyString(), anyString(), isNull(), isNull());
         when(secureRandom.nextInt(anyInt(), anyInt())).thenReturn(otp);
 
         // Act & Assert
@@ -66,7 +66,7 @@ class OTPControllerTest {
                 .andExpect(jsonPath("$.expiration", notNullValue()));
 
         verify(secureRandom).nextInt(100_000, 1_000_000);
-        verify(mailService).send(eq(receiver), eq(subject), anyString());
+        verify(mailService).send(eq(receiver), eq(subject), anyString(), isNull(), isNull());
     }
 
     @Test
@@ -74,7 +74,7 @@ class OTPControllerTest {
         // Arrange
         String receiver = "test@gmail.com";
         String subject = "subject";
-        doNothing().when(mailService).send(anyString(), anyString(), anyString());
+        doNothing().when(mailService).send(anyString(), anyString(), anyString(), isNull(), isNull());
         when(secureRandom.nextInt(anyInt(), anyInt())).thenReturn(654_321);
 
         // Act
@@ -93,7 +93,7 @@ class OTPControllerTest {
 
         // Assert
         verify(secureRandom).nextInt(100_000, 1_000_000);
-        verify(mailService).send(eq(receiver), eq(subject), anyString());
+        verify(mailService).send(eq(receiver), eq(subject), anyString(), isNull(), isNull());
         assertThat(difference).isBetween(59L, 61L);
     }
 
@@ -103,7 +103,7 @@ class OTPControllerTest {
         String receiver = "test@gmail.com";
         String subject = "Verification Code";
         int otp = 999_999;
-        doNothing().when(mailService).send(anyString(), anyString(), anyString());
+        doNothing().when(mailService).send(anyString(), anyString(), anyString(), isNull(), isNull());
         when(secureRandom.nextInt(100_000, 1_000_000)).thenReturn(otp);
 
         // Act & Assert
@@ -119,7 +119,7 @@ class OTPControllerTest {
                 body.contains("999999")
                         && body.contains("expires on")
                         && body.contains("ignore this message.")
-        ));
+        ), isNull(), isNull());
     }
 
     @ParameterizedTest

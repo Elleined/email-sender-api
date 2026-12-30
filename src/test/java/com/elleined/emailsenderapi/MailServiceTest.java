@@ -38,7 +38,7 @@ class MailServiceTest {
         doNothing().when(mailSender).send(any(MimeMessage.class));
 
         // Act & Assert
-        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message"));
+        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message", null, null));
         verify(mailSender).createMimeMessage();
         verify(mailSender).send(mimeMessage);
     }
@@ -64,7 +64,7 @@ class MailServiceTest {
         doThrow(new MessagingException("Invalid header")).when(mimeMessage).setSubject(anyString());
 
         // Act & Assert
-        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message"));
+        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message", null, null));
         verify(mailSender).createMimeMessage();
         verify(mailSender, never()).send(any(MimeMessage.class));
     }
@@ -77,7 +77,7 @@ class MailServiceTest {
         doThrow(new MailSendException("SMTP unavailable")).when(mailSender).send(any(MimeMessage.class));
 
         // Act & Assert
-        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message"));
+        assertDoesNotThrow(() -> mailService.send("test@gmail.com", "subject", "message", null, null));
         verify(mailSender).createMimeMessage();
         verify(mailSender).send(mimeMessage);
     }

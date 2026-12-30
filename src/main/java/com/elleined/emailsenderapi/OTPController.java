@@ -54,7 +54,7 @@ public class OTPController {
                 request this code, please ignore this message.
                 """, appName, otp, formattedExpiration);
 
-        mailService.send(receiver, subject, message);
+        mailService.send(receiver, subject, message, null, null);
         return new OTPMessage(receiver, subject, otp, expiration);
     }
 }

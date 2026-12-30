@@ -36,7 +36,7 @@ class MailControllerIntegrationTest {
         String message = "message";
 
         // Act
-        mockMvc.perform(post("/simple")
+        mockMvc.perform(post("/send")
                         .param("receiver", receiver)
                         .param("subject", subject)
                         .param("message", message))
@@ -56,7 +56,7 @@ class MailControllerIntegrationTest {
         MockMultipartFile file = new MockMultipartFile("attachment", "test.txt", "text/plain", new byte[]{1, 2, 3});
 
         // Act
-        mockMvc.perform(multipart("/attachment")
+        mockMvc.perform(multipart("/send")
                         .file(file)
                         .param("receiver", receiver)
                         .param("subject", subject)
@@ -71,7 +71,7 @@ class MailControllerIntegrationTest {
     @Test
     void send_InvalidEmail_ReturnsBadRequest() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/simple")
+        mockMvc.perform(post("/send")
                         .param("receiver", "not-an-email")
                         .param("subject", "subject")
                         .param("message", "message"))
@@ -84,7 +84,7 @@ class MailControllerIntegrationTest {
         MockMultipartFile file = new MockMultipartFile("attachment", "   ", "text/plain", new byte[]{1, 2, 3});
 
         // Act & Assert
-        mockMvc.perform(multipart("/attachment")
+        mockMvc.perform(multipart("/send")
                         .file(file)
                         .param("receiver", "test@gmail.com")
                         .param("subject", "subject")
@@ -95,7 +95,7 @@ class MailControllerIntegrationTest {
     @Test
     void send_MissingReceiver_ReturnsBadRequest() throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/simple")
+        mockMvc.perform(post("/send")
                         .param("subject", "subject")
                         .param("message", "message"))
                 .andExpect(status().isBadRequest());

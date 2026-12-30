@@ -37,23 +37,23 @@ class MailControllerTest {
         String receiver = "test@gmail.com";
         String subject = "subject";
         String message = "message";
-        doNothing().when(mailService).send(anyString(), anyString(), anyString());
+        doNothing().when(mailService).send(anyString(), anyString(), anyString(), isNull(), isNull());
 
         // Act & Assert
-        mockMvc.perform(post("/simple")
+        mockMvc.perform(post("/send")
                         .param("receiver", receiver)
                         .param("subject", subject)
                         .param("message", message))
                 .andExpect(status().isAccepted());
 
-        verify(mailService).send(eq(receiver), eq(subject), eq(message));
+        verify(mailService).send(eq(receiver), eq(subject), eq(message), isNull(), isNull());
     }
 
     @ParameterizedTest
     @ValueSource(strings = {"", "   ", "invalid-email", "@gmail.com", "test@"})
     void simpleMail_ShouldReturnBadRequest_ForInvalidReceiver(String invalidReceiver) throws Exception {
         // Act & Assert
-        mockMvc.perform(post("/simple")
+        mockMvc.perform(post("/send")
                         .param("receiver", invalidReceiver)
                         .param("subject", "subject")
                         .param("message", "message"))
@@ -72,7 +72,7 @@ class MailControllerTest {
         doNothing().when(mailService).send(anyString(), anyString(), anyString(), anyString(), any(byte[].class));
 
         // Act & Assert
-        mockMvc.perform(multipart("/attachment")
+        mockMvc.perform(multipart("/send")
                         .file(file)
                         .param("receiver", receiver)
                         .param("subject", subject)
@@ -83,15 +83,21 @@ class MailControllerTest {
     }
 
     @Test
-    void attachmentMail_ShouldReturnBadRequest_ForMissingFile() throws Exception {
-        // Act & Assert
-        mockMvc.perform(multipart("/attachment")
-                        .param("receiver", "test@gmail.com")
-                        .param("subject", "subject")
-                        .param("message", "message"))
-                .andExpect(status().isBadRequest());
+    void attachmentMail_ShouldReturnAccepted_ForMissingFile() throws Exception {
+        // Arrange
+        String receiver = "test@gmail.com";
+        String subject = "subject";
+        String message = "message";
+        doNothing().when(mailService).send(anyString(), anyString(), anyString(), isNull(), isNull());
 
-        verifyNoInteractions(mailService);
+        // Act & Assert
+        mockMvc.perform(multipart("/send")
+                        .param("receiver", receiver)
+                        .param("subject", subject)
+                        .param("message", message))
+                .andExpect(status().isAccepted());
+
+        verify(mailService).send(eq(receiver), eq(subject), eq(message), isNull(), isNull());
     }
 
     @ParameterizedTest
@@ -101,7 +107,7 @@ class MailControllerTest {
         MockMultipartFile file = new MockMultipartFile("attachment", blankFilename, "text/plain", new byte[]{1, 2, 3});
 
         // Act & Assert
-        mockMvc.perform(multipart("/attachment")
+        mockMvc.perform(multipart("/send")
                         .file(file)
                         .param("receiver", "test@gmail.com")
                         .param("subject", "subject")
@@ -124,7 +130,7 @@ class MailControllerTest {
     @MethodSource("missingSimpleMailParams")
     void simpleMail_ShouldReturnBadRequest_WhenRequiredParamMissing(String receiver, String subject, String message) throws Exception {
         // Arrange
-        var requestBuilder = post("/simple");
+        var requestBuilder = post("/send");
         if (receiver != null) requestBuilder.param("receiver", receiver);
         if (subject != null) requestBuilder.param("subject", subject);
         if (message != null) requestBuilder.param("message", message);
@@ -141,7 +147,7 @@ class MailControllerTest {
     void attachmentMail_ShouldReturnBadRequest_WhenRequiredParamMissing(String receiver, String subject, String message) throws Exception {
         // Arrange
         MockMultipartFile file = new MockMultipartFile("attachment", "test.txt", "text/plain", new byte[]{1});
-        var requestBuilder = multipart("/attachment").file(file);
+        var requestBuilder = multipart("/send").file(file);
         if (receiver != null) requestBuilder.param("receiver", receiver);
         if (subject != null) requestBuilder.param("subject", subject);
         if (message != null) requestBuilder.param("message", message);
@@ -164,7 +170,7 @@ class MailControllerTest {
         };
 
         // Act & Assert
-        mockMvc.perform(multipart("/attachment")
+        mockMvc.perform(multipart("/send")
                         .file(failingFile)
                         .param("receiver", "test@gmail.com")
                         .param("subject", "subject")

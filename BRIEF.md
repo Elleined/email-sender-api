@@ -8,8 +8,7 @@
 
 Base context path: `/api/v2/email-sender-api`
 
-- `POST /api/v2/email-sender-api/simple` — Accepts `receiver`, `subject`, and `message` query/form parameters; validates inputs and queues an async email (`202 Accepted`).
-- `POST /api/v2/email-sender-api/attachment` — Accepts `receiver`, `subject`, `message`, and a `MultipartFile` `attachment` (default max `3MB`); queues an async MIME email with attachment (`202 Accepted`).
+- `POST /api/v2/email-sender-api/send` — Accepts `receiver`, `subject`, `message`, and an optional `MultipartFile` `attachment` (default max `3MB`); validates inputs and sends a plain or multipart MIME email (`202 Accepted`).
 - `POST /api/v2/email-sender-api/otp` — Accepts `receiver`, `subject`, and optional `plusExpirationSeconds` (default `60`); generates a 6-digit OTP using `SecureRandom`, sends the formatted verification email asynchronously, and returns `OTPMessage` (`receiver`, `subject`, `otp`, `expiration`) with `202 Accepted`.
 - `GET /api/v2/email-sender-api/actuator/health` — Read-only Actuator health endpoint (`info` also exposed).
 

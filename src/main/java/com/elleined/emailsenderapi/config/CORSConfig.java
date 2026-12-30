@@ -15,8 +15,8 @@ public class CORSConfig implements WebMvcConfigurer {
 
     public CORSConfig(@Value("${allowed-origins:}") List<String> allowedOrigins,
                       @Value("${allowed-methods:}") List<String> allowedMethods) {
-        this.allowedOrigins = allowedOrigins;
-        this.allowedMethods = allowedMethods;
+        this.allowedOrigins = transform(allowedOrigins);
+        this.allowedMethods = transform(allowedMethods);
     }
 
     @Override
@@ -25,5 +25,12 @@ public class CORSConfig implements WebMvcConfigurer {
                 .allowedOrigins(this.allowedOrigins.toArray(String[]::new))
                 .allowedMethods(this.allowedMethods.toArray(String[]::new))
                 .maxAge(3600); // 1 hour
+    }
+
+    private List<String> transform(List<String> values) {
+        return values.stream()
+                .map(String::trim)
+                .filter(s -> !s.isBlank())
+                .toList();
     }
 }

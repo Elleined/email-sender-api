@@ -7,16 +7,27 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindException;
 import org.springframework.validation.ObjectError;
-import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
 
-@ControllerAdvice
+@RestControllerAdvice
 public class ExceptionController {
     private static final Logger log = LoggerFactory.getLogger(ExceptionController.class);
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException ex) {
+        return ResponseEntity.badRequest().body(Objects.requireNonNullElse(ex.getMessage(), "Invalid request."));
+    }
+
+    @ExceptionHandler(IOException.class)
+    public ResponseEntity<String> handleIOException(IOException ex) {
+        log.error("Failed to read email attachment", ex);
+        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Cannot send email with attachment.");
+    }
 
     @ExceptionHandler(BindException.class)
     public ResponseEntity<List<String>> handleBindException(BindException ex) {
@@ -25,7 +36,7 @@ public class ExceptionController {
                 .filter(Objects::nonNull)
                 .toList();
 
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
+        return ResponseEntity.badRequest().body(errors);
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
@@ -34,17 +45,6 @@ public class ExceptionController {
                 .map(violation -> String.format("%s: %s", violation.getPropertyPath(), violation.getMessage()))
                 .toList();
 
-        return new ResponseEntity<>(errors, HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(IllegalArgumentException.class)
-    public ResponseEntity<String> handleIllegalArgumentException(IllegalArgumentException ex) {
-        return new ResponseEntity<>(Objects.requireNonNullElse(ex.getMessage(), "Invalid request."), HttpStatus.BAD_REQUEST);
-    }
-
-    @ExceptionHandler(IOException.class)
-    public ResponseEntity<String> handleIOException(IOException ex) {
-        log.error("Failed to read email attachment", ex);
-        return new ResponseEntity<>("Cannot send email with attachment.", HttpStatus.INTERNAL_SERVER_ERROR);
+        return ResponseEntity.badRequest().body(errors);
     }
 }

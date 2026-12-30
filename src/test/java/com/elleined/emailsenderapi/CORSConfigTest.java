@@ -1,5 +1,6 @@
 package com.elleined.emailsenderapi;
 
+import com.elleined.emailsenderapi.config.CORSConfig;
 import org.junit.jupiter.api.Test;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
